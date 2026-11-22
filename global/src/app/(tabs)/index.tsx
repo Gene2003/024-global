@@ -5,10 +5,12 @@ import { useRouter } from 'expo-router'
 import Header from '../../../components/Header'
 import CategoryItem from '../../../components/CategoryItem'
 import ProductCard from '../../../components/ProductCard'
+import { DUMMY_PRODUCTS } from '../../../constants/products'
 import { BANNERS, CATEGORIES } from '../../../constants'
 import { Product } from '../../../types'
 
 const { width } = Dimensions.get('window')
+
 
 export default function Home() {
   const router = useRouter()
@@ -19,12 +21,9 @@ export default function Home() {
   const categories = [{ id: 'all', name: 'All', icon: 'grid-outline' }, ...CATEGORIES]
 
   const fetchProducts = async () => {
-    setProducts([
-      {id: '1', name: 'Fresh Beans', images: ['global/assets/home/products/beans.jpg'], price: 3.99 },
-      {id: '2', name: 'Organic Carrots', images: ['global/assets/home/products/potato.jpg'], price: 2.49 },
-      {id: '3', name: 'Golden Wheat', images: ['global/assets/home/products/wheat.jpg'], price: 1.99 },
-      {id: '4', name: 'Fresh Bananas', images: ['global/assets/home/products/bananas.jpg'], price: 1.29 },
-    ]) // TODO: load from your API
+    setProducts(DUMMY_PRODUCTS)
+    setLoading(false)
+     // TODO: load from your API
     setLoading(false)
   }
 
@@ -140,3 +139,5 @@ export default function Home() {
     </SafeAreaView>
   )
 }
+
+

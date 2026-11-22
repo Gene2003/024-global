@@ -13,7 +13,8 @@ type ProductCardProps = {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const imageUri = product.images?.[0]
+  const img = product.images?.[0]
+  const imageSource = typeof img === 'number' ? img : {uri: img}
   const {toggleWishlist, isInWishlist} = useWishlist()
 
 
@@ -21,8 +22,8 @@ export default function ProductCard({ product }: ProductCardProps) {
     <Link href={`/product/${product._id}` as Href} asChild>
       <TouchableOpacity activeOpacity={0.8} style={{ width: CARD_WIDTH }} className="mb-4">
         <View className="bg-gray-100 rounded-xl overflow-hidden" style={{ height: CARD_WIDTH * 1.2 }}>
-          {imageUri ? (
-            <Image source={{ uri: imageUri }} className="w-full h-full" resizeMode="cover" />
+          {img ? (
+            <Image source={imageSource} className="w-full h-full" resizeMode="cover" />
           ) : (
             <View className="flex-1 items-center justify-center">
               <Ionicons name="image-outline" size={36} color="#9CA3AF" />
@@ -34,8 +35,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.name}
         </Text>
         <Text className="text-base font-bold text-primary">
-          KES {product.price.toLocaleString()}
-          {product.unit ? <Text className="text-xs font-normal text-gray-500"> / {product.unit}</Text> : null}
+          KES {product.price ?? 0}
+          {product.unit ? (
+            <Text className="text-xs font-normal text-gray-500"> per {product.unit}</Text>) : null}
         </Text>
       </TouchableOpacity>
     </Link>
