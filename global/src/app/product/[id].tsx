@@ -11,6 +11,7 @@ import { COLORS } from '../../../constants'
 import type { Product } from '../../../types'
 
 const { width } = Dimensions.get('window')
+const IMAGE_HEIGHT = width * 0.8
 
 const toSource = (img: string | number): ImageSourcePropType =>
   typeof img === 'number' ? img : { uri: img }
@@ -30,6 +31,7 @@ export default function ProductDetails() {
   const fetchProduct = async () => {
     const found = DUMMY_PRODUCTS.find((p) => p._id === id) ?? null // TODO: fetch from API
     setProduct(found)
+    setQuantity(1)
     setQuantityText('1')
     setLoading(false)
   }
@@ -73,8 +75,8 @@ const updateQuantity = (n: number) => {
   setQuantity(value)
   setQuantityText(String(value))
 }
-  const increase = () => setQuantity((q) => Math.min(round(q + step), stock))
-  const decrease = () => setQuantity((q) => Math.max(round(q - step), step))
+  const increase = () => updateQuantity(quantity + step) 
+  const decrease = () => updateQuantity(quantity - step)
 
   const handleTyping = (text: string) => {
   const cleaned = text.replace(',', '.').replace(/[^0-9.]/g, '')
@@ -102,7 +104,7 @@ const handleDoneTyping = () => {
     <View className="flex-1 bg-white">
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         {/* Image carousel */}
-        <View className="relative h-[450px] bg-gray-100 mb-4">
+        <View className="relative bg-gray-100 mb-4" style={{ height: IMAGE_HEIGHT}}>
           <ScrollView
             horizontal
             pagingEnabled
@@ -111,7 +113,7 @@ const handleDoneTyping = () => {
             onScroll={(e) => setActiveImageIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
           >
             {product.images?.map((img, index) => (
-              <Image key={index} source={toSource(img)} style={{ width, height: 450 }} resizeMode="cover" />
+              <Image key={index} source={toSource(img)} style={{ width, height: IMAGE_HEIGHT }} resizeMode="cover" />
             ))}
           </ScrollView>
 
@@ -161,15 +163,26 @@ const handleDoneTyping = () => {
                 <View className="flex-row items-center bg-gray-100 rounded-full">
                   <TouchableOpacity
                     onPress={decrease}
-                    disabled={quantity <= step}
+                    disabled={quantity <= 0.1}
                     className="w-11 h-11 items-center justify-center"
                   >
-                    <Ionicons name="remove" size={20} color={quantity <= step ? '#9CA3AF' : '#111'} />
+                    <Ionicons name="remove" size={20} color={quantity <= 0.1 ? '#9CA3AF' : '#111'} />
                   </TouchableOpacity>
 
-                  <Text className="text-lg font-bold w-20 text-center">
-                    {quantity} {unit}
-                  </Text>
+                  <View className="flex-row items-center justify-center w-24">
+                    <TextInput
+                    value={quantityText}
+                    onChangeText={handleTyping}
+                    onBlur={handleDoneTyping}
+                    onSubmitEditing={handleDoneTyping}
+                    keyboardType='decimal-pad'
+                    returnKeyType='done'
+                    selectTextOnFocus
+                    maxLength={6}
+                    className="text-lg font-bold text-center min-w[40px] py-1 border-gray-300"
+                    />
+                    <Text className="text-lg font-bold ml-1">{unit}</Text>
+                    </View>
 
                   <TouchableOpacity
                     onPress={increase}

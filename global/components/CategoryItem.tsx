@@ -2,6 +2,12 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import React from 'react'
 import { Ionicons } from '@expo/vector-icons'
 
+type CategoryItemProps = {
+  item: {id: string; name: string; icon?: string}
+  isSelected: boolean
+  onPress: () => void
+}
+
 export default function CategoryItem({item, isSelected,
     onPress}: CategoryItemProps) {
   return (
